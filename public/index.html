@@ -1,117 +1,663 @@
 <!doctype html>
-<html lang="en">
+
+<html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Katalog</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
     />
-    <link rel="stylesheet" href="css/styles.css" />
+
+    <meta
+      name="description"
+      content="Локальная база знаний по программированию"
+    />
+
+    <title>База знаний</title>
+
+    <link rel="stylesheet" href="styles.css" />
   </head>
+
   <body>
     <div class="app-shell">
-      <aside class="sidebar">
-        <button class="icon-btn" aria-label="Меню">☰</button>
+      <!-- Верхнее меню -->
+      <nav class="menu-bar" aria-label="Главное меню">
+        <button type="button">Файл</button>
+        <button type="button">Правка</button>
+        <button type="button">Разделы</button>
+        <button type="button">Темы</button>
+        <button type="button">Поиск</button>
+        <button type="button">Настройки</button>
+        <button type="button">Справка</button>
+      </nav>
 
-        <nav class="menu">
-          <a class="menu-item active" href="#">🏠 <span>Home</span></a>
-          <a class="menu-item" href="#">📚 <span>Книги</span></a>
-          <a class="menu-item" href="#">🌐 <span>Сайты</span></a>
-          <a class="menu-item" href="#">🎬 <span>Видео</span></a>
-          <a class="menu-item add" href="#">＋ <span>Add Link</span></a>
-        </nav>
-      </aside>
+      <!-- Панель инструментов -->
+      <header class="toolbar">
+        <div class="toolbar-group">
+          <button
+            id="add-section-button"
+            class="icon-button"
+            type="button"
+            title="Добавить раздел"
+            aria-label="Добавить раздел"
+          >
+            ＋
+          </button>
 
-      <main class="content">
-        <header class="topbar">
-          <label class="searchbox" for="search">
-            🔎
-            <input id="search" type="search" placeholder="Поиск по названию и описанию..." />
+          <button
+            id="add-topic-button"
+            class="icon-button"
+            type="button"
+            title="Добавить тему"
+            aria-label="Добавить тему"
+          >
+            📄
+          </button>
+
+          <button
+            id="edit-topic-button"
+            class="icon-button"
+            type="button"
+            title="Редактировать выбранный элемент"
+            aria-label="Редактировать выбранный элемент"
+            disabled
+          >
+            ✎
+          </button>
+
+          <button
+            id="delete-item-button"
+            class="icon-button danger-button"
+            type="button"
+            title="Удалить выбранный элемент"
+            aria-label="Удалить выбранный элемент"
+            disabled
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="toolbar-group search-panel">
+          <label class="toolbar-label" for="search-input">
+            Быстрый поиск
           </label>
-          <img
-            class="avatar"
-            src="https://images.unsplash.com/photo-1544723795-3fb6469f5b39?auto=format&fit=crop&w=64&q=80"
-            alt="Профиль"
+
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            placeholder="Введите текст"
+            autocomplete="off"
           />
-        </header>
 
-        <section class="chips">
-          <button class="chip active">Все</button>
-          <button class="chip">Книги</button>
-          <button class="chip">Сайты</button>
-          <button class="chip">Видео</button>
-        </section>
+          <button
+            id="search-button"
+            class="toolbar-button"
+            type="button"
+          >
+            Найти
+          </button>
+        </div>
 
-        <section class="main-grid">
-          <div class="timeline">
-            <article class="item-card">
-              <span class="time">28.10</span>
-              <div class="card-content">
-                <div class="card-header">
-                  <h2>GitHub</h2>
-                  <a href="https://github.com" target="_blank" rel="noreferrer">github.com</a>
-                </div>
-                <p>
-                  Удобный сервис для хранения кода, совместной разработки, контроля версий и
-                  публикации open-source проектов.
-                </p>
-                <div class="tags">
-                  <span>code</span>
-                  <span>repository</span>
-                </div>
+        <div class="toolbar-group">
+          <button
+            id="show-all-button"
+            class="toolbar-button"
+            type="button"
+          >
+            Показать всё
+          </button>
+
+          <button
+            id="refresh-button"
+            class="toolbar-button"
+            type="button"
+            title="Обновить данные"
+          >
+            Обновить
+          </button>
+        </div>
+
+        <div class="toolbar-spacer"></div>
+
+        <div class="current-location">
+          <span>Раздел:</span>
+
+          <strong id="current-section-name" class="current-section">
+            не выбран
+          </strong>
+
+          <span>Тема:</span>
+
+          <strong id="current-topic-name" class="current-topic">
+            не выбрана
+          </strong>
+        </div>
+
+        <div class="toolbar-group">
+          <button
+            id="theme-button"
+            class="icon-button"
+            type="button"
+            title="Переключить тему"
+            aria-label="Переключить тему"
+          >
+            ◐
+          </button>
+
+          <button
+            id="settings-button"
+            class="icon-button"
+            type="button"
+            title="Настройки"
+            aria-label="Настройки"
+          >
+            ⚙
+          </button>
+        </div>
+      </header>
+
+      <!-- Основная рабочая область -->
+      <div class="workspace">
+        <!-- Левая панель -->
+        <aside id="sidebar" class="sidebar">
+          <header class="sidebar-header">
+            <h1 class="sidebar-title">Разделы / темы</h1>
+
+            <div class="sidebar-actions">
+              <button
+                id="sidebar-add-section-button"
+                class="icon-button"
+                type="button"
+                title="Добавить раздел"
+                aria-label="Добавить раздел"
+              >
+                ＋
+              </button>
+
+              <button
+                id="sidebar-add-topic-button"
+                class="icon-button"
+                type="button"
+                title="Добавить тему"
+                aria-label="Добавить тему"
+              >
+                📄
+              </button>
+            </div>
+          </header>
+
+          <div class="sidebar-content">
+            <section class="explorer">
+              <div class="explorer-header">
+                <span>EXPLORER</span>
+          
+                <button
+                  id="sidebar-menu-button"
+                  class="explorer-menu-button"
+                  type="button"
+                  aria-label="Меню проводника"
+                  title="Меню"
+                >
+                  ⋯
+                </button>
               </div>
-            </article>
-
-            <article class="item-card">
-              <span class="time">28.10</span>
-              <div class="card-content">
-                <div class="card-header">
-                  <h2>Medium: отличная статья</h2>
-                  <a href="https://medium.com" target="_blank" rel="noreferrer">medium.com</a>
-                </div>
-                <p>
-                  Публикация о построении личной системы знаний и каталогизации полезных
-                  материалов: книг, сайтов и видео.
-                </p>
-                <div class="tags">
-                  <span>article</span>
-                  <span>reading</span>
-                </div>
+          
+              <div class="explorer-project">
+                <button
+                  id="project-toggle"
+                  class="explorer-project-row"
+                  type="button"
+                  aria-expanded="true"
+                >
+                  <span class="tree-chevron">⌄</span>
+                  <span class="project-name">БАЗА ЗНАНИЙ</span>
+                </button>
+          
+                <nav
+                  id="sections-tree"
+                  class="sections-tree"
+                  aria-label="Разделы и темы"
+                >
+                  <p class="sidebar-placeholder">
+                    Загрузка разделов...
+                  </p>
+                </nav>
               </div>
-            </article>
-
-            <article class="item-card">
-              <span class="time">28.10</span>
-              <div class="card-content">
-                <div class="card-header">
-                  <h2>YouTube: системный дизайн</h2>
-                  <a href="https://youtube.com" target="_blank" rel="noreferrer">youtube.com</a>
-                </div>
-                <p>
-                  Видео с разбором архитектуры крупных систем, подходов к масштабированию и
-                  практических кейсов из индустрии.
-                </p>
-                <div class="tags">
-                  <span>video</span>
-                  <span>architecture</span>
-                </div>
-              </div>
-            </article>
+            </section>
           </div>
 
-          <aside class="filters">
-            <h3>Filter</h3>
-            <label><input type="checkbox" checked /> Recent</label>
-            <label><input type="checkbox" /> Code</label>
-            <label><input type="checkbox" /> Medium</label>
-            <label><input type="checkbox" /> Tags</label>
-          </aside>
-        </section>
-      </main>
+          <footer class="sidebar-footer">
+            <div class="sidebar-footer-buttons">
+              <button
+                id="edit-item-button"
+                type="button"
+                disabled
+              >
+                Изменить
+              </button>
+          
+              <button
+                id="sidebar-delete-button"
+                type="button"
+                disabled
+              >
+                Удалить
+              </button>
+            </div>
+          </footer>
+        </aside>
+
+        <!-- Центральная область -->
+        <main class="main-panel">
+          <header class="content-header">
+            <div class="content-heading">
+              <p id="current-section-label" class="content-subtitle">
+                База знаний
+              </p>
+
+              <h1 id="current-topic-title" class="content-title">
+                Выберите тему
+              </h1>
+
+              <p
+                id="current-topic-description"
+                class="content-subtitle"
+              >
+                Выберите раздел и тему в левой панели.
+              </p>
+            </div>
+
+            <div class="content-actions">
+              <button
+                id="edit-content-button"
+                class="secondary-button"
+                type="button"
+                disabled
+              >
+                Редактировать
+              </button>
+
+              <button
+                id="add-content-button"
+                class="primary-button"
+                type="button"
+                disabled
+              >
+                Добавить материал
+              </button>
+            </div>
+          </header>
+
+          <div id="content-body" class="content-body">
+            <!-- Навигационный путь -->
+            <nav
+              class="breadcrumbs"
+              aria-label="Навигационная цепочка"
+            >
+              <button
+                id="breadcrumb-home"
+                class="breadcrumb-button"
+                type="button"
+              >
+                База знаний
+              </button>
+
+              <span class="breadcrumb-separator">›</span>
+
+              <button
+                id="breadcrumb-section"
+                class="breadcrumb-button"
+                type="button"
+                disabled
+              >
+                Раздел не выбран
+              </button>
+
+              <span class="breadcrumb-separator">›</span>
+
+              <span
+                id="breadcrumb-topic"
+                class="breadcrumb-current"
+              >
+                Тема не выбрана
+              </span>
+            </nav>
+
+            <!-- Состояние до выбора темы -->
+            <section id="empty-state" class="empty-state">
+              <div>
+                <h2>Материал не выбран</h2>
+
+                <p>
+                  Выберите раздел и тему в левой панели или создайте
+                  новый раздел.
+                </p>
+
+                <button
+                  id="empty-add-section-button"
+                  class="primary-button"
+                  type="button"
+                >
+                  Создать раздел
+                </button>
+              </div>
+            </section>
+
+            <!-- Блоки содержимого темы -->
+            <section
+              id="content-blocks"
+              class="content-blocks"
+              aria-live="polite"
+              hidden
+            >
+              <!-- Блоки добавляются через app.js -->
+            </section>
+          </div>
+        </main>
+      </div>
+
+      <!-- Нижняя строка состояния -->
+      <footer class="status-bar">
+        <div id="database-status" class="status-item">
+          База данных: проверка подключения...
+        </div>
+
+        <div id="application-status" class="status-item grow">
+          Готово
+        </div>
+
+        <div class="status-item">
+          programmierung_db
+        </div>
+      </footer>
     </div>
+
+    <!-- Диалог раздела -->
+    <dialog id="section-dialog" class="app-dialog">
+      <form id="section-form">
+        <header class="dialog-header">
+          <div>
+            <p class="dialog-label">Раздел</p>
+
+            <h2 id="section-dialog-title">
+              Новый раздел
+            </h2>
+          </div>
+
+          <button
+            class="dialog-close-button"
+            type="button"
+            data-close-dialog="section-dialog"
+            aria-label="Закрыть окно"
+          >
+            ✕
+          </button>
+        </header>
+
+        <div class="dialog-body">
+          <input id="section-id" type="hidden" />
+
+          <label class="form-field">
+            <span>Название</span>
+
+            <input
+              id="section-name"
+              name="sectionName"
+              type="text"
+              placeholder="Например: HTML"
+              required
+            />
+          </label>
+
+          <label class="form-field">
+            <span>Slug</span>
+
+            <input
+              id="section-slug"
+              name="sectionSlug"
+              type="text"
+              placeholder="Например: html"
+            />
+          </label>
+
+          <label class="form-field">
+            <span>Описание</span>
+
+            <textarea
+              id="section-description"
+              name="sectionDescription"
+              rows="5"
+              placeholder="Описание раздела"
+            ></textarea>
+          </label>
+
+          <label class="form-field">
+            <span>Порядок</span>
+
+            <input
+              id="section-sort-order"
+              name="sectionSortOrder"
+              type="number"
+              placeholder="10"
+            />
+          </label>
+        </div>
+
+        <footer class="dialog-actions">
+          <button
+            class="secondary-button"
+            type="button"
+            data-close-dialog="section-dialog"
+          >
+            Отмена
+          </button>
+
+          <button class="primary-button" type="submit">
+            Сохранить
+          </button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- Диалог темы -->
+    <dialog id="topic-dialog" class="app-dialog">
+      <form id="topic-form">
+        <header class="dialog-header">
+          <div>
+            <p class="dialog-label">Тема</p>
+
+            <h2 id="topic-dialog-title">
+              Новая тема
+            </h2>
+          </div>
+
+          <button
+            class="dialog-close-button"
+            type="button"
+            data-close-dialog="topic-dialog"
+            aria-label="Закрыть окно"
+          >
+            ✕
+          </button>
+        </header>
+
+        <div class="dialog-body">
+          <input id="topic-id" type="hidden" />
+
+          <label class="form-field">
+            <span>Раздел</span>
+
+            <select
+              id="topic-section-id"
+              name="topicSectionId"
+              required
+            >
+              <option value="">
+                Выберите раздел
+              </option>
+            </select>
+          </label>
+
+          <label class="form-field">
+            <span>Название</span>
+
+            <input
+              id="topic-name"
+              name="topicName"
+              type="text"
+              placeholder="Например: Тег &lt;a&gt;"
+              required
+            />
+          </label>
+
+          <label class="form-field">
+            <span>Slug</span>
+
+            <input
+              id="topic-slug"
+              name="topicSlug"
+              type="text"
+              placeholder="Например: tag-a"
+            />
+          </label>
+
+          <label class="form-field">
+            <span>Описание</span>
+
+            <textarea
+              id="topic-description"
+              name="topicDescription"
+              rows="5"
+              placeholder="Описание темы"
+            ></textarea>
+          </label>
+
+          <label class="form-field">
+            <span>Порядок</span>
+
+            <input
+              id="topic-sort-order"
+              name="topicSortOrder"
+              type="number"
+              placeholder="10"
+            />
+          </label>
+        </div>
+
+        <footer class="dialog-actions">
+          <button
+            class="secondary-button"
+            type="button"
+            data-close-dialog="topic-dialog"
+          >
+            Отмена
+          </button>
+
+          <button class="primary-button" type="submit">
+            Сохранить
+          </button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- Диалог материала -->
+    <dialog
+      id="content-dialog"
+      class="app-dialog content-dialog"
+    >
+      <form id="content-form">
+        <header class="dialog-header">
+          <div>
+            <p class="dialog-label">Материал</p>
+
+            <h2 id="content-dialog-title">
+              Новый блок
+            </h2>
+          </div>
+
+          <button
+            class="dialog-close-button"
+            type="button"
+            data-close-dialog="content-dialog"
+            aria-label="Закрыть окно"
+          >
+            ✕
+          </button>
+        </header>
+
+        <div class="dialog-body">
+          <input id="content-id" type="hidden" />
+
+          <label class="form-field">
+            <span>Тип блока</span>
+
+            <select
+              id="content-type"
+              name="contentType"
+            >
+              <option value="text">Текст</option>
+              <option value="code">Код</option>
+              <option value="example">Пример</option>
+              <option value="note">Заметка</option>
+              <option value="warning">
+                Предупреждение
+              </option>
+            </select>
+          </label>
+
+          <label class="form-field">
+            <span>Заголовок</span>
+
+            <input
+              id="content-title"
+              name="contentTitle"
+              type="text"
+              placeholder="Название блока"
+            />
+          </label>
+
+          <label class="form-field">
+            <span>Содержимое</span>
+
+            <textarea
+              id="content-body-input"
+              name="contentBody"
+              rows="14"
+              placeholder="Введите текст или пример кода"
+              required
+            ></textarea>
+          </label>
+
+          <label class="form-field">
+            <span>Порядок</span>
+
+            <input
+              id="content-sort-order"
+              name="contentSortOrder"
+              type="number"
+              placeholder="10"
+            />
+          </label>
+        </div>
+
+        <footer class="dialog-actions">
+          <button
+            class="secondary-button"
+            type="button"
+            data-close-dialog="content-dialog"
+          >
+            Отмена
+          </button>
+
+          <button class="primary-button" type="submit">
+            Сохранить
+          </button>
+        </footer>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
   </body>
 </html>
